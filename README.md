@@ -1,18 +1,113 @@
-##### 【项目简介】
-**项目初衷**：为多种智能化设备控制场景提供一套完整、成熟、稳定的解决方案；
-**系统适配场景**：无人自习室、无人棋牌室、智能家居、智能停车场等；
-**系统使用情景**：客户通过微信小程序预定门店订单，到店后系统凭订单授予客户特定的设备控制权限（如门店门禁、特定位置的灯控等），实现自助预定门店订单、自助体验门店服务、自助控制门店设备，最大化降低人力成本，进而实现小成本创业。
-##### 【作者简介】
-本人打工人程序猿一枚，毕业至今已有四五载，因厌倦了一眼望不到头的职场牛马生涯，遂萌生创业/搞副业想法，一来给自己留条退路，哪天被裁或者真辞职了不至于一点收入没有；二来万一副业成功了呢是吧。
-##### 【本地部署】
-该系统分为前端小程序代码+后端代码+mysql数据库库表结构，缺一不可。本项目仅为后端代码部分。需要其他部分实现本地部署可联系作者邮箱：963497073@qq.com。
-##### 【系统框架】
-springboot + mybatis-plus + mysql
-java.version：21
-##### 【代码规范】
-1、项目中的实体名、方法名等均要按照驼峰命名法命名；
-2、entity文件夹：实体类，实体命名必须驼峰命名，若数据库表中字段有下划线等应在XXXMapper.xml中配置好映射关系（参考resource/mapper/UserMapper.xml）。实体类使用maven的lombok插件的注解自动生成，不要手动写getter/setter以及有参/无参构造函数；
-3、接口-增：接口命名为“add+实体类名字”，例如addUser。
-4、接口-改：接口命名为“update+实体类名字”，例如updateUser。
-5、接口-查：接口命名为“find+实体类名字”，例如findUser，所有查询接口均应实现模糊分页查询，可参考resource/mapper/UserMapper.xml。
-6、接口-删：接口命名为“delete+实体类名字”，例如deleteUser。项目中所有的删除接口均为逻辑删除。删除接口不能自己手写sql，使用mybatis-plus提供的逻辑删除方法，在applicaton.yml中配好逻辑删除字段后，调用mybatis-plus提供的deleteBatchIds方法来实现删除。
+# 星萤经营管理系统 · 后端
+
+适用场景：店铺需要会员储值系统、预约系统、商城系统等。
+
+已验证场景/已接入案例：理发店会员充值、美妆美甲店预约、社区跑腿小程序、大学跑腿小程序、便利店、餐饮店、花店、奶茶店。
+
+系统包含：微信小程序（顾客充值、点单、预约、支付等功能）+电脑管理端（商家在后台查看经营数据、流水、对账、管理员工等），以及一套后端。
+
+本仓库只含后端。完整系统还需要：
+
+| 仓库 | 说明 |
+|------|------|
+| [xy-control-java](https://github.com/HQian0526/xy-control-java) | 本仓库，Spring Boot 接口 |
+| [xy-vben-admin](https://github.com/HQian0526/xy-vben-admin) | PC 管理端（Vue 3） |
+| [xy-community-sapp](https://github.com/HQian0526/xy-community-sapp) | 微信小程序（uni-app） |
+
+> 想直接上线、或本地跑不通，可以联系作者帮忙部署：邮箱 **963497073@qq.com**，GitHub [@HQian0526](https://github.com/HQian0526)。
+
+## 能做什么
+
+- 多店铺：超管看全部，商家只看自己的店
+- 商品 / 分类、订单、配送费、营业时间
+- 会员储值、核销、优惠券、促销
+- 客资、黑名单、员工、小票打印机
+- 店铺合同：草稿、发起签署、商家手写签名、PC 打印
+- 微信登录与微信支付（需自行配置商户号）
+- 文件上传（腾讯云 COS）
+
+## 技术栈
+
+- Java 21、Spring Boot 3.4
+- MyBatis-Plus、PageHelper
+- MySQL、Redis
+- JWT 登录
+- 微信小程序 / 微信支付
+- 腾讯云 COS 存图片和文件
+
+接口根路径：`http://localhost:8080/api`
+
+## 环境
+
+- JDK 21
+- Maven 3.8+
+- MySQL 8
+- Redis
+
+## 本地运行
+
+1. 建库，例如 `autoroom`，字符集 `utf8mb4`。
+
+2. 导入表结构。底稿在 `src/main/resources/sql/autoroom.sql`，之后按时间把同目录里的增量 SQL 补跑一遍（店铺、会员、订单、合同等）。
+
+3. 改 `src/main/resources/application.yml`，请改成你自己的：
+
+```yaml
+spring:
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/autoroom?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai
+    username: root
+    password: 你的密码
+```
+
+同时填好：
+
+- Redis
+- `jwt.secret-key`
+- 微信小程序 `app-id` / `app-secret`（没有可先空着，仅调试 PC 登录）
+- 微信支付、COS（没有支付和上传时可以后配）
+
+4. 启动：
+
+```bash
+mvn spring-boot:run
+```
+
+或用 IDE 运行主类 `SpringbootTemplateApplication`。
+
+5. 健康检查：浏览器访问 `http://localhost:8080/api`，再开 PC 端连这个地址。
+
+## 目录（简要）
+
+```
+src/main/java/.../
+  controller/     接口
+  serviceimpl/    业务
+  entity/         实体
+  mapper/         Mapper
+  utils/          JWT、店铺权限等
+src/main/resources/
+  mapper/         XML
+  sql/            建表与增量脚本
+  application.yml 配置
+```
+
+接口习惯：增 `addXxx`、改 `updateXxx`、查 `findXxx`（分页）、删 `deleteXxx`（逻辑删除，字段 `deleted`）。
+
+## 和前端怎么连
+
+- PC：`xy-vben-admin` 开发代理把 `/api` 转到 `http://localhost:8080/api`
+- 小程序：改 `common/api/config.js` 里的 `API_BASE_URL`
+- 真机调试不要用 `localhost`，改成电脑局域网 IP
+
+## 部署上线
+
+自己部署需要：Linux 或同类服务器、MySQL、Redis、HTTPS 网关、微信公众平台、COS、（可选）微信支付。证书、密钥、回调地址不要提交到 Git。
+
+**更省事：把需求发到 xingying003@126.com**，说明店铺类型、要不要支付/小程序过审，作者可以按这套代码帮你部署。
+
+## 说明
+
+- 从 Spring Boot 模板改来，包名仍可能是 `com.example.springboottemplate`
+- 开源方便学习和对接；商用部署请先联系作者
+- 请勿把真实密钥、商户私钥提交进仓库

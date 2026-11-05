@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.springboottemplate.mapper.esign.EsignContractVarMapper">
+
+    <select id="findVar" parameterType="com.example.springboottemplate.entity.esign.EsignContractVar"
+            resultType="com.example.springboottemplate.entity.esign.EsignContractVar">
+        SELECT id, var_key, var_label, source_type, source_field, default_value, sort, status,
+               builtin, remark, created_by, created_time, update_by, update_time, deleted
+        FROM esign_contract_var
+        <where>
+            deleted = 0
+            <if test="varKey != null and varKey != ''">
+                AND var_key LIKE CONCAT('%', #{varKey}, '%')
+            </if>
+            <if test="varLabel != null and varLabel != ''">
+                AND var_label LIKE CONCAT('%', #{varLabel}, '%')
+            </if>
+            <if test="sourceType != null">
+                AND source_type = #{sourceType}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY sort ASC, id ASC
+    </select>
+</mapper>

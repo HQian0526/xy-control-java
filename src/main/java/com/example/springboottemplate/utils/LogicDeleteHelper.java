@@ -25,8 +25,6 @@ public class LogicDeleteHelper {
             "card_buy_log",
             "equ",
             "equ_use_log",
-            "contract",
-            "contract_template",
             "product",
             "product_catagory",
             "other_business",
@@ -37,7 +35,10 @@ public class LogicDeleteHelper {
             "mall_promo",
             "mall_coupon_template",
             "mall_user_coupon",
-            "store_staff"
+            "store_staff",
+            "esign_contract",
+            "esign_contract_template",
+            "esign_contract_var"
     );
 
     @Autowired

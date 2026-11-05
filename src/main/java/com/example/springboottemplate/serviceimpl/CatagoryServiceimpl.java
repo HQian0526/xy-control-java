@@ -3,10 +3,12 @@ package com.example.springboottemplate.serviceimpl;
 import com.baomidou.mybatisplus.core.toolkit.IdWorker;
 import com.example.springboottemplate.entity.Catagory;
 import com.example.springboottemplate.dto.Response;
+import com.example.springboottemplate.entity.Product;
 import com.example.springboottemplate.entity.Store;
 import com.example.springboottemplate.entity.system.User;
 import com.example.springboottemplate.exception.BusinessException;
 import com.example.springboottemplate.mapper.CatagoryMapper;
+import com.example.springboottemplate.mapper.ProductMapper;
 import com.example.springboottemplate.mapper.StoreMapper;
 import com.example.springboottemplate.mapper.system.UserMapper;
 import com.example.springboottemplate.service.CatagoryService;
@@ -26,8 +28,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -35,6 +39,8 @@ public class CatagoryServiceimpl implements CatagoryService {
 
     @Autowired
     private CatagoryMapper catagoryMapper;
+    @Autowired
+    private ProductMapper productMapper;
     @Autowired
     private LogicDeleteHelper logicDeleteHelper;
 
@@ -168,11 +174,52 @@ public class CatagoryServiceimpl implements CatagoryService {
         if (ValidateUtil.isEmpty(idList)) {
             return new Response(400, null, "操作失败，ID 列表不能为空");
         }
+        // 分类下仍有商品时禁止删除，避免商品成为"无分类"的孤儿数据
+        Response occupied = checkCatagoryHasProduct(idList);
+        if (occupied != null) {
+            return occupied;
+        }
         int affectedRows = logicDeleteHelper.deleteByIds("product_catagory", idList);
         if (affectedRows > 0) {
             return new Response(200, null, "操作成功");
         } else {
             return new Response(400, null, "操作失败，未找到需要删除的记录");
         }
+    }
+
+    /**
+     * 校验待删除分类下是否还挂着商品（含下架商品）。
+     * 存在商品时返回带提示的失败响应，全部可删时返回 null。
+     */
+    private Response checkCatagoryHasProduct(List<Long> idList) {
+        // 前端传入的是主键 id，先查出对应的业务分类 catagory_id
+        List<Catagory> targets = catagoryMapper.selectBatchIds(idList);
+        if (ValidateUtil.isEmpty(targets)) {
+            return null;
+        }
+        Map<Long, String> occupiedNames = new LinkedHashMap<>();
+        for (Catagory target : targets) {
+            Long catagoryId = target.getCatagoryId();
+            if (catagoryId == null) {
+                continue;
+            }
+            Product query = new Product();
+            query.setCatagoryId(catagoryId);
+            query.setDeleted(0);
+            List<Product> products = productMapper.findProduct(query);
+            if (!ValidateUtil.isEmpty(products)) {
+                occupiedNames.put(catagoryId, target.getCatagoryName());
+            }
+        }
+        if (occupiedNames.isEmpty()) {
+            return null;
+        }
+        String names = occupiedNames.values().stream()
+                .filter(name -> name != null && !name.isEmpty())
+                .collect(Collectors.joining("、"));
+        String message = names.isEmpty()
+                ? "该分类下还有商品，请先移动或下架商品后再删除"
+                : "分类【" + names + "】下还有商品，请先移动或下架商品后再删除";
+        return new Response(400, null, message);
     }
 }

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.springboottemplate.mapper.esign.EsignContractMapper">
+
+    <sql id="Base_Column">
+        id, contract_no, contract_name, template_id, store_id, store_name, party_type,
+        start_date, end_date, total_amount, remark, content_snapshot, variables_json,
+        contract_status, sign_stage, sign_provider, sign_flow_id, sign_expire_at,
+        platform_sign_mode, signed_file_url, sign_date, push_time, version,
+        created_by, created_time, update_by, update_time, deleted
+    </sql>
+
+    <select id="findContract" parameterType="com.example.springboottemplate.entity.esign.EsignContract"
+            resultType="com.example.springboottemplate.entity.esign.EsignContract">
+        SELECT
+        <include refid="Base_Column"/>
+        FROM esign_contract
+        <where>
+            deleted = 0
+            <if test="contractNo != null and contractNo != ''">
+                AND contract_no LIKE CONCAT('%', #{contractNo}, '%')
+            </if>
+            <if test="contractName != null and contractName != ''">
+                AND contract_name LIKE CONCAT('%', #{contractName}, '%')
+            </if>
+            <if test="storeId != null">
+                AND store_id = #{storeId}
+            </if>
+            <if test="storeName != null and storeName != ''">
+                AND store_name LIKE CONCAT('%', #{storeName}, '%')
+            </if>
+            <if test="contractStatus != null">
+                AND contract_status = #{contractStatus}
+            </if>
+            <if test="signStage != null">
+                AND sign_stage = #{signStage}
+            </if>
+            <if test="partyType != null">
+                AND party_type = #{partyType}
+            </if>
+            <if test="pushedOnly != null and pushedOnly">
+                AND push_time IS NOT NULL
+            </if>
+        </where>
+        ORDER BY created_time DESC
+    </select>
+
+    <select id="selectByContractNo" resultType="com.example.springboottemplate.entity.esign.EsignContract">
+        SELECT
+        <include refid="Base_Column"/>
+        FROM esign_contract
+        WHERE contract_no = #{contractNo} AND deleted = 0
+        LIMIT 1
+    </select>
+</mapper>

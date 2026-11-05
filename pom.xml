@@ -147,37 +147,10 @@
 			<scope>runtime</scope>
 		</dependency>
 
-		<!-- docx4j合同管理模块 -->
-		<dependency>
-			<groupId>org.docx4j</groupId>
-			<artifactId>docx4j-core</artifactId>
-			<version>11.4.7</version>
-		</dependency>
-
-		<dependency>
-			<groupId>org.docx4j</groupId>
-			<artifactId>docx4j-JAXB-ReferenceImpl</artifactId>
-			<version>11.4.7</version>
-		</dependency>
-
 		<dependency>
 			<groupId>com.alibaba</groupId>
 			<artifactId>fastjson</artifactId>
 			<version>2.0.34</version>
-		</dependency>
-
-		<!-- PDF导出支持 -->
-		<dependency>
-			<groupId>org.docx4j</groupId>
-			<artifactId>docx4j-export-fo</artifactId>
-			<version>11.4.7</version>
-		</dependency>
-
-		<!-- Apache FOP (用于PDF转换) -->
-		<dependency>
-			<groupId>org.apache.xmlgraphics</groupId>
-			<artifactId>fop</artifactId>
-			<version>2.9</version>
 		</dependency>
 
 		<!-- MinIO 对象存储（已切 COS，保留依赖以免旧代码编译失败） -->
@@ -226,7 +199,6 @@
 		</plugins>
 	</build>
 
-	<!-- 不用阿里云镜像无法安装docx4j -->
 	<repositories>
 		<repository>
 			<id>aliyunmaven</id>

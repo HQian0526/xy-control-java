@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.springboottemplate.mapper.esign.EsignContractTemplateMapper">
+
+    <select id="findTemplate" parameterType="com.example.springboottemplate.entity.esign.EsignContractTemplate"
+            resultType="com.example.springboottemplate.entity.esign.EsignContractTemplate">
+        SELECT id, template_name, party_type, provider, provider_template_id, content, remark,
+               status, created_by, created_time, update_by, update_time, deleted
+        FROM esign_contract_template
+        <where>
+            deleted = 0
+            <if test="templateName != null and templateName != ''">
+                AND template_name LIKE CONCAT('%', #{templateName}, '%')
+            </if>
+            <if test="partyType != null">
+                AND party_type = #{partyType}
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY created_time DESC
+    </select>
+</mapper>

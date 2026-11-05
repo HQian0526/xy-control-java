@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 
 @Service
@@ -29,6 +30,25 @@ public class CosService {
             metadata.setContentType(file.getContentType());
         }
         try (InputStream inputStream = file.getInputStream()) {
+            cosClient.putObject(new PutObjectRequest(
+                    cosProperties.getBucket(),
+                    toKey(objectName),
+                    inputStream,
+                    metadata));
+        }
+        return objectName;
+    }
+
+    public String upload(byte[] bytes, String objectName, String contentType) throws Exception {
+        if (bytes == null) {
+            throw new IllegalArgumentException("文件不能为空");
+        }
+        ObjectMetadata metadata = new ObjectMetadata();
+        metadata.setContentLength(bytes.length);
+        if (StringUtils.hasText(contentType)) {
+            metadata.setContentType(contentType);
+        }
+        try (InputStream inputStream = new ByteArrayInputStream(bytes)) {
             cosClient.putObject(new PutObjectRequest(
                     cosProperties.getBucket(),
                     toKey(objectName),
