@@ -90,6 +90,7 @@ public class StoreServiceimpl implements StoreService {
             User user = item.getUserId() == null ? null : userMapper.selectById(item.getUserId());
             item.setUserName(user != null ? user.getUserName() : null);
             item.setRealName(user != null ? user.getRealName() : null);
+            MiniappUiHelper.fillDefaults(item);
             fillOpenFields(item);
         });
         // 封装分页结果
@@ -235,6 +236,16 @@ public class StoreServiceimpl implements StoreService {
                     return Response.fail(400, "店铺照片路径过长");
                 }
             }
+            String address = body.getAddress() == null ? "" : body.getAddress().trim();
+            if (address.length() > 255) {
+                return Response.fail(400, "店铺位置不能超过255个字符");
+            }
+            BigDecimal longitude = body.getLongitude();
+            BigDecimal latitude = body.getLatitude();
+            boolean hasPoint = isValidLngLat(longitude, latitude);
+            if ((longitude != null || latitude != null) && !hasPoint) {
+                return Response.fail(400, "请在地图上选择有效的店铺位置");
+            }
 
             Store patch = new Store();
             patch.setId(exist.getId());
@@ -242,13 +253,21 @@ public class StoreServiceimpl implements StoreService {
             patch.setIntro(intro);
             patch.setActivityNotice(notice);
             patch.setContactPhone(phone);
+            patch.setAddress(address);
             patch.setShowHours(normalizeIntroFlag(body.getShowHours()));
             patch.setShowActivity(normalizeIntroFlag(body.getShowActivity()));
             patch.setShowContact(normalizeIntroFlag(body.getShowContact()));
             patch.setShowOtherBusiness(normalizeIntroFlag(body.getShowOtherBusiness()));
+            patch.setShowLocation(normalizeIntroFlag(body.getShowLocation()));
             patch.setUpdateBy(operator.getUsername());
             if (avatar != null) {
                 patch.setAvatar(avatar);
+            }
+            if (hasPoint) {
+                patch.setLongitude(longitude);
+                patch.setLatitude(latitude);
+            } else {
+                patch.setLocationCleared(true);
             }
             storeMapper.updateStore(patch);
             return Response.success(refreshStore(exist.getId(), exist));
@@ -262,6 +281,16 @@ public class StoreServiceimpl implements StoreService {
             return 1;
         }
         return value == 1 ? 1 : 0;
+    }
+
+    private boolean isValidLngLat(BigDecimal longitude, BigDecimal latitude) {
+        if (longitude == null || latitude == null) {
+            return false;
+        }
+        double lng = longitude.doubleValue();
+        double lat = latitude.doubleValue();
+        return lng >= -180 && lng <= 180 && lat >= -90 && lat <= 90
+                && !(lng == 0 && lat == 0);
     }
 
     @Override

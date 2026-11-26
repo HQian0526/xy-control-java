@@ -10,6 +10,8 @@
         <result property="storeName" column="store_name"/>
         <result property="avatar" column="avatar"/>
         <result property="address" column="address"/>
+        <result property="longitude" column="longitude"/>
+        <result property="latitude" column="latitude"/>
         <result property="userId" column="user_id"/>
         <result property="storeType" column="store_type"/>
         <result property="storeStatus" column="store_status"/>
@@ -42,6 +44,7 @@
         <result property="enableRecharge" column="enable_recharge"/>
         <result property="homeTabText" column="home_tab_text"/>
         <result property="listBtnText" column="list_btn_text"/>
+        <result property="themeCode" column="theme_code"/>
         <result property="showSaleNum" column="show_sale_num"/>
         <result property="showDeliveryFee" column="show_delivery_fee"/>
         <result property="intro" column="intro"/>
@@ -52,6 +55,7 @@
         <result property="showActivity" column="show_activity"/>
         <result property="showContact" column="show_contact"/>
         <result property="showOtherBusiness" column="show_other_business"/>
+        <result property="showLocation" column="show_location"/>
         <result property="deleted" column="deleted"/>
     </resultMap>
 
@@ -133,6 +137,9 @@
             <if test="storeName != null">store_name = #{storeName},</if>
             <if test="avatar != null">avatar = #{avatar},</if>
             <if test="address != null">address = #{address},</if>
+            <if test="longitude != null">longitude = #{longitude},</if>
+            <if test="latitude != null">latitude = #{latitude},</if>
+            <if test="locationCleared != null and locationCleared">longitude = null, latitude = null,</if>
             <if test="userId != null">user_id = #{userId},</if>
             <if test="storeType != null">store_type = #{storeType},</if>
             <if test="storeStatus != null">store_status = #{storeStatus},</if>
@@ -156,6 +163,7 @@
             <if test="enableRecharge != null">enable_recharge = #{enableRecharge},</if>
             <if test="homeTabText != null">home_tab_text = #{homeTabText},</if>
             <if test="listBtnText != null">list_btn_text = #{listBtnText},</if>
+            <if test="themeCode != null">theme_code = #{themeCode},</if>
             <if test="showSaleNum != null">show_sale_num = #{showSaleNum},</if>
             <if test="showDeliveryFee != null">show_delivery_fee = #{showDeliveryFee},</if>
             <if test="intro != null">intro = #{intro},</if>
@@ -166,6 +174,7 @@
             <if test="showActivity != null">show_activity = #{showActivity},</if>
             <if test="showContact != null">show_contact = #{showContact},</if>
             <if test="showOtherBusiness != null">show_other_business = #{showOtherBusiness},</if>
+            <if test="showLocation != null">show_location = #{showLocation},</if>
             <if test="identityName != null">identity_name = #{identityName},</if>
             <if test="identityCompanyName != null">identity_company_name = #{identityCompanyName},</if>
             <if test="businessLicense != null">business_license = #{businessLicense},</if>

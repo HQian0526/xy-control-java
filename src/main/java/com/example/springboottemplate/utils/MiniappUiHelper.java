@@ -17,9 +17,33 @@ public final class MiniappUiHelper {
     public static final String MALL_HOME_TAB = "逛店";
     public static final String BOOKING_HOME_TAB = "预约";
     public static final String LIST_BTN = "预定";
+    public static final String THEME_TEAL = "teal";
     private static final int ORDER_BTN_MAX = 16;
     private static final int HOME_TAB_MAX = 4;
     private static final int LIST_BTN_MAX = 6;
+    private static final java.util.Set<String> THEME_CODES = new java.util.HashSet<String>(
+            java.util.Arrays.asList("teal", "orange", "apricot", "red", "blue", "coffee"));
+    private static final java.util.regex.Pattern THEME_HEX = java.util.regex.Pattern
+            .compile("^#?[0-9a-fA-F]{3}$|^#?[0-9a-fA-F]{6}$");
+
+    public static String normalizeTheme(String themeCode) {
+        if (!StringUtils.hasText(themeCode)) {
+            return THEME_TEAL;
+        }
+        String code = themeCode.trim().toLowerCase();
+        if (THEME_CODES.contains(code)) {
+            return code;
+        }
+        if (THEME_HEX.matcher(code).matches()) {
+            String hex = code.startsWith("#") ? code.substring(1) : code;
+            if (hex.length() == 3) {
+                hex = "" + hex.charAt(0) + hex.charAt(0) + hex.charAt(1) + hex.charAt(1)
+                        + hex.charAt(2) + hex.charAt(2);
+            }
+            return "#" + hex;
+        }
+        return THEME_TEAL;
+    }
 
     private MiniappUiHelper() {
     }
@@ -107,6 +131,7 @@ public final class MiniappUiHelper {
         if (store.getEnableRecharge() == null) {
             store.setEnableRecharge(1);
         }
+        store.setThemeCode(normalizeTheme(store.getThemeCode()));
     }
 
     public static boolean enablePay(Store store) {

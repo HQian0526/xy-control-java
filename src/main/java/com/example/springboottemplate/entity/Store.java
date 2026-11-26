@@ -41,6 +41,17 @@ public class Store {
     @ApiModelProperty(value = "商户地址", required = true)
     private String address;
 
+    @ApiModelProperty(value = "店铺经度 GCJ-02", required = false)
+    private BigDecimal longitude;
+
+    @ApiModelProperty(value = "店铺纬度 GCJ-02", required = false)
+    private BigDecimal latitude;
+
+    @TableField(exist = false)
+    @JsonIgnore
+    @ApiModelProperty(hidden = true)
+    private Boolean locationCleared;
+
     @ApiModelProperty(value = "关联的用户Id", required = true)
     private Long userId;
 
@@ -180,6 +191,9 @@ public class Store {
     @ApiModelProperty(value = "逛店列表按钮文字", required = false)
     private String listBtnText;
 
+    @ApiModelProperty(value = "小程序主题 teal/orange/red/blue/coffee", required = false)
+    private String themeCode;
+
     @ApiModelProperty(value = "是否展示销量 0否 1是", required = false)
     private Integer showSaleNum;
 
@@ -209,6 +223,9 @@ public class Store {
 
     @ApiModelProperty(value = "本店介绍展示其他业务 0否 1是", required = false)
     private Integer showOtherBusiness;
+
+    @ApiModelProperty(value = "本店介绍展示店铺位置 0否 1是", required = false)
+    private Integer showLocation;
 
     @ApiModelProperty(value = "店铺创建时间", required = false)
     private Date createdTime;

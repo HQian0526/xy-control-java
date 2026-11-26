@@ -195,6 +195,7 @@ public class StoreWxConfigServiceimpl implements StoreWxConfigService {
                 body.getShowDeliveryFee(),
                 body.getDeliveryFee(),
                 body.getEnableRecharge());
+        patch.setThemeCode(MiniappUiHelper.normalizeTheme(body.getThemeCode()));
         patch.setUpdateBy(operator.getUsername());
         storeMapper.updateStore(patch);
         Store refreshed = storeMapper.selectByStoreId(body.getStoreId());
@@ -220,6 +221,7 @@ public class StoreWxConfigServiceimpl implements StoreWxConfigService {
         vo.setShowSaleNum(store.getShowSaleNum());
         vo.setShowDeliveryFee(store.getShowDeliveryFee());
         vo.setDeliveryFee(store.getDeliveryFee());
+        vo.setThemeCode(store.getThemeCode());
         if (cfg == null) {
             vo.setEnabled(0);
             vo.setPlatformFallback(true);

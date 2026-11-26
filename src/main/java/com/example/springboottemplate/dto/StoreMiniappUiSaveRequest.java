@@ -50,4 +50,7 @@ public class StoreMiniappUiSaveRequest {
 
     @ApiModelProperty("配送费（元），展示配送费时生效")
     private BigDecimal deliveryFee;
+
+    @ApiModelProperty("小程序主题 teal/orange/red/blue/coffee")
+    private String themeCode;
 }
